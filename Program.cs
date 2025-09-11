@@ -1,7 +1,14 @@
+using afs.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddHttpClient<ITranslatorService, LeetTranslatorService>(client =>
+{
+    client.BaseAddress = new Uri("https://api.funtranslations.com/translate/");
+});
 
 var app = builder.Build();
 
