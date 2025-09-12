@@ -4,39 +4,53 @@
 
 <h2>Translator</h2>
 
-<div>
-    <label for="inputText">Enter text:</label>
-    <input type="text" id="inputText" placeholder="Type something..." />
-    <button id="translateBtn">Translate</button>
-</div>
+<form id="translateForm" aria-label="Translation form">
+    <div>
+        <label for="inputText">Enter text:</label>
+        <input type="text" id="inputText" name="inputText" placeholder="Type something..." required autocomplete="off" />
+    </div>
+    <div>
+        <button type="submit" id="translateBtn">Translate</button>
+    </div>
+</form>
 
 <div id="result" style="margin-top:20px;"></div>
 
 @section Scripts {
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script>
-        $(document).ready(function () {
-            $('#translateBtn').click(function () {
-                var text = $('#inputText').val();
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.querySelector('#translateForm');
+            const input = document.querySelector('#inputText');
+            const resultDiv = document.querySelector('#result');
+
+            async function translate(text) {
                 if (!text) {
                     alert("Please enter text");
                     return;
                 }
+                try {
+                    const url = `/api/translation/leet?text=${encodeURIComponent(text)}`;
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error('API error');
+                    const data = await response.json();
+                    resultDiv.innerHTML =
+                        `<strong>Original:</strong> ${data.original}<br/>` +
+                        `<strong>Translated:</strong> ${data.translated}`;
+                } catch (err) {
+                    resultDiv.innerHTML = `Error calling the API: ${err.message}`;
+                }
+            }
 
-                $.ajax({
-                    url: '/api/translation/leet',
-                    type: 'GET',
-                    data: { text: text },
-                    success: function (data) {
-                        $('#result').html(
-                            '<strong>Original:</strong> ' + data.original + '<br/>' +
-                            '<strong>Translated:</strong> ' + data.translated
-                        );
-                    },
-                    error: function (err) {
-                        $('#result').html(`Error calling the API: ${err.text}`);
-                    }
-                });
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                translate(input.value);
+            });
+
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    translate(input.value);
+                }
             });
         });
     </script>

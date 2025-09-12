@@ -1,3 +1,5 @@
+namespace afs.Models;
+
 public class TranslationResult
 {
     public bool Success { get; set; }
