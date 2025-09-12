@@ -15,6 +15,7 @@ builder.Services.AddHttpClient<LeetTranslatorService>(client =>
 });
 builder.Services.AddScoped<ITranslatorService>(sp =>
     sp.GetRequiredService<LeetTranslatorService>());
+builder.Services.AddScoped<ITranslationRecordService, TranslationRecordService>();
 
 var app = builder.Build();
 

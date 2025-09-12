@@ -14,12 +14,12 @@ public class RateLimitExceededException : Exception
 public class LeetTranslatorService : ITranslatorService
 {
     private readonly HttpClient _httpClient;
-    private readonly AppDbContext _db;
+    private readonly ITranslationRecordService _recordService;
 
-    public LeetTranslatorService(HttpClient httpClient, AppDbContext db)
+    public LeetTranslatorService(HttpClient httpClient, ITranslationRecordService recordService)
     {
         _httpClient = httpClient;
-        _db = db;
+        _recordService = recordService;
     }
 
     public string Name => "Leet";
@@ -56,7 +56,6 @@ public class LeetTranslatorService : ITranslatorService
             TranslatedText = translatedText,
             Translator = translator
         };
-        _db.TranslationRecords.Add(record);
-        await _db.SaveChangesAsync();
+        await _recordService.SaveRecordAsync(record);
     }
 }
