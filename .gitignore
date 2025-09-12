@@ -1,5 +1,6 @@
 bin/
-wwwroot/
+**/lib/
+
 obj/
 .vscode/
 *.md

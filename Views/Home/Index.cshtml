@@ -2,8 +2,8 @@
     ViewData["Title"] = "Leet translator";
 }
 
+<div class="card">
 <h2>Translator</h2>
-
 <form id="translateForm" aria-label="Translation form">
     <div>
         <label for="inputText">Enter text:</label>
@@ -13,8 +13,45 @@
         <button type="submit" id="translateBtn">Translate</button>
     </div>
 </form>
+<div id="result" class="mt-2"></div>
+</div>
 
-<div id="result" style="margin-top:20px;"></div>
+<div class="card mt-3">
+<h2>Translation Records</h2>
+<div style="margin-bottom: 1em;">
+    <form id="recordFilterForm" style="align-items: end;">
+        <div>
+            <label for="searchText">Search:</label>
+            <input type="text" id="searchText" name="searchText" placeholder="Text..." />
+        </div>
+        <div>
+            <label for="filterTranslator">Translator:</label>
+            <input type="text" id="filterTranslator" name="filterTranslator" placeholder="Translator..." />
+        </div>
+        <div>
+            <label for="fromDate">From:</label>
+            <input type="date" id="fromDate" name="fromDate" />
+        </div>
+        <div>
+            <label for="toDate">To:</label>
+            <input type="date" id="toDate" name="toDate" />
+        </div>
+        <button type="submit">Search</button>
+        <button type="button" class="secondary" id="clearFilters">Clear</button>
+    </form>
+</div>
+<table id="recordsTable">
+    <thead>
+        <tr>
+            <th>Time</th>
+            <th>Original</th>
+            <th>Translated</th>
+            <th>Translator</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+</div>
 
 @section Scripts {
     <script>
@@ -52,6 +89,70 @@
                     translate(input.value);
                 }
             });
+
+            // Records table logic
+            const filterForm = document.getElementById('recordFilterForm');
+            const searchText = document.getElementById('searchText');
+            const filterTranslator = document.getElementById('filterTranslator');
+            const fromDate = document.getElementById('fromDate');
+            const toDate = document.getElementById('toDate');
+            const clearFilters = document.getElementById('clearFilters');
+            const recordsTableBody = document.querySelector('#recordsTable tbody');
+
+            async function loadRecords() {
+                let url = '/api/translation/records?';
+                const params = [];
+
+                if (searchText.value) params.push(`search=${encodeURIComponent(searchText.value)}`);
+                if (filterTranslator.value) params.push(`translator=${encodeURIComponent(filterTranslator.value)}`);
+                if (fromDate.value) params.push(`fromDate=${fromDate.value}`);
+                if (toDate.value) params.push(`toDate=${toDate.value}`);
+
+                url += params.join('&');
+
+                const response = await fetch(url);
+                const records = await response.json();
+
+                renderRecords(records);
+            }
+
+            function renderRecords(records) {
+                recordsTableBody.innerHTML = '';
+                if (!records.length) {
+                    recordsTableBody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No records found.</td></tr>';
+                    return;
+                }
+                for (const r of records) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${new Date(r.timestamp).toLocaleString()}</td>
+                        <td>${escapeHtml(r.originalText)}</td>
+                        <td>${escapeHtml(r.translatedText)}</td>
+                        <td>${escapeHtml(r.translator)}</td>
+                    `;
+                    recordsTableBody.appendChild(row);
+                }
+            }
+
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            filterForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                loadRecords();
+            });
+            clearFilters.addEventListener('click', function() {
+                searchText.value = '';
+                filterTranslator.value = '';
+                fromDate.value = '';
+                toDate.value = '';
+                loadRecords();
+            });
+
+            loadRecords();
         });
     </script>
 }
