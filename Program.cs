@@ -9,10 +9,12 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddHttpClient<ITranslatorService, LeetTranslatorService>(client =>
+builder.Services.AddHttpClient<LeetTranslatorService>(client =>
 {
     client.BaseAddress = new Uri("https://api.funtranslations.com/translate/");
 });
+builder.Services.AddScoped<ITranslatorService>(sp =>
+    sp.GetRequiredService<LeetTranslatorService>());
 
 var app = builder.Build();
 

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Threading;
 using System.Threading.Tasks;
+using System;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -19,13 +20,20 @@ public class TranslationController : ControllerBase
         if (string.IsNullOrWhiteSpace(text))
             return BadRequest(new { error = "Text is required" });
 
-        var translated = await _translator.TranslateAsync(text, cancellationToken);
-
-        return Ok(new
+        try
         {
-            translator = _translator.Name,
-            original = text,
-            translated
-        });
+            var translated = await _translator.TranslateAsync(text, cancellationToken);
+            await _translator.RecordTranslationAsync(text, translated, _translator.Name);
+            return Ok(new
+            {
+                translator = _translator.Name,
+                original = text,
+                translated
+            });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { error = ex.Message });
+        }
     }
 }

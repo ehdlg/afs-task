@@ -4,3 +4,4 @@ obj/
 .vscode/
 *.md
 !README.md
+*.db*
