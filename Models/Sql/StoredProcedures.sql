@@ -1,5 +1,3 @@
--- SQL Server stored procedures for TranslationRecords
-
 IF OBJECT_ID('dbo.usp_SaveTranslationRecord', 'P') IS NOT NULL
     DROP PROCEDURE dbo.usp_SaveTranslationRecord;
 GO
